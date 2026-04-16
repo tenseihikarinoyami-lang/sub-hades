@@ -1,0 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cinzel Decorative", ui-serif, Georgia, serif;
+  
+  --color-hades-bg: #05010a;
+  --color-hades-primary: #ff003c;
+  --color-hades-accent: #00f0ff;
+  --color-hades-purple: #8a2be2;
+  --color-hades-gold: #ffb800;
+}
+
+@layer utilities {
+  .neon-text-primary {
+    color: var(--color-hades-primary);
+    text-shadow: 0 0 10px rgba(255, 0, 60, 0.8), 0 0 20px rgba(255, 0, 60, 0.4), 0 0 40px rgba(255, 0, 60, 0.2);
+  }
+  .neon-text-accent {
+    color: var(--color-hades-accent);
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.8), 0 0 20px rgba(0, 240, 255, 0.4), 0 0 40px rgba(0, 240, 255, 0.2);
+  }
+  .neon-text-purple {
+    color: var(--color-hades-purple);
+    text-shadow: 0 0 10px rgba(138, 43, 226, 0.8), 0 0 20px rgba(138, 43, 226, 0.4);
+  }
+  .neon-border {
+    border: 1px solid rgba(255, 0, 60, 0.6);
+    box-shadow: 0 0 15px rgba(255, 0, 60, 0.4), inset 0 0 15px rgba(255, 0, 60, 0.2);
+  }
+  .neon-border-accent {
+    border: 1px solid rgba(0, 240, 255, 0.6);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4), inset 0 0 15px rgba(0, 240, 255, 0.2);
+  }
+  .glass-panel {
+    background: linear-gradient(135deg, rgba(15, 3, 25, 0.8) 0%, rgba(5, 1, 10, 0.95) 100%);
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(138, 43, 226, 0.2);
+    box-shadow: inset 0 0 30px rgba(138, 43, 226, 0.05), 0 10px 30px rgba(0,0,0,0.8);
+  }
+  .clip-diagonal {
+    clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+  }
+  .clip-hex {
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+  .scanlines {
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+    background-size: 100% 4px;
+    pointer-events: none;
+  }
+  .atmosphere {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255, 0, 60, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 20% 80%, rgba(0, 240, 255, 0.05) 0%, transparent 50%);
+    filter: blur(40px);
+    opacity: 0.8;
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-15px) rotate(-2deg); }
+  50% { transform: translateX(15px) rotate(2deg); }
+  75% { transform: translateX(-15px) rotate(-2deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+body {
+  background-color: var(--color-hades-bg);
+  color: #e0e0e0;
+  font-family: "Rajdhani", sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Massive display typography for headers */
+h1, h2, .massive-text {
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+}
