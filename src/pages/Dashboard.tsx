@@ -84,18 +84,17 @@ export function Dashboard() {
 
           {/* Secret Bosses */}
           <Link to="/primordials" className="lg:col-span-2 relative group overflow-hidden glass-panel clip-diagonal hover:border-hades-purple/80 transition-all duration-500">
-            <div className="absolute inset-0 bg-[url('https://picsum.photos/seed/nebula/800/600')] bg-cover bg-center opacity-20 mix-blend-luminosity group-hover:opacity-40 group-hover:scale-105 transition-all duration-700" />
-            <div className="absolute inset-0 bg-gradient-to-r from-hades-bg via-hades-bg/90 to-transparent" />
-            <div className="relative z-10 h-full p-8 flex flex-col justify-end">
-              <Eye className="w-12 h-12 text-hades-purple mb-4 drop-shadow-[0_0_10px_rgba(138,43,226,0.8)]" />
-              <h4 className="font-display text-4xl uppercase tracking-widest text-white group-hover:neon-text-purple transition-all">Dioses Primordiales</h4>
-              <p className="text-gray-400 mt-2 font-bold tracking-widest uppercase text-sm">Chronos • Caos • Nyx | Dificultad Extrema</p>
-            </div>
-            <div className="absolute top-4 right-4 flex items-center gap-2 bg-hades-purple/20 text-hades-purple border border-hades-purple/50 px-3 py-1 text-xs font-bold tracking-widest uppercase">
-              Requiere Memoria <Eye className="w-3 h-3" />
-            </div>
+             {/* ...existing code... */}
           </Link>
 
+          {/* Bestiary entrance */}
+          <Link to="/bestiary" className="relative group overflow-hidden glass-panel clip-diagonal hover:border-white/50 transition-all duration-500">
+             <div className="absolute inset-0 bg-gradient-to-tr from-gray-800/50 to-black opacity-50 group-hover:opacity-80 transition-opacity" />
+             <div className="relative z-10 h-full p-6 flex flex-col justify-between">
+                <Trophy className="w-10 h-10 text-white" />
+                <h4 className="font-display text-2xl uppercase tracking-widest text-white group-hover:text-yellow-500 transition-colors">Bestiario</h4>
+             </div>
+          </Link>
         </div>
       </section>
 

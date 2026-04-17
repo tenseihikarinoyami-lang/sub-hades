@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { Item, SpecterClass, ItemType, getUpgradeCost } from '../lib/rpg';
 import { SPECTERS, SpecterDef } from '../lib/specters';
 import { PRIMORDIALS } from '../lib/primordials';
+import { SKILL_NODES_CONFIG } from '../lib/skillNodes';
 
 export interface Pet {
   id: string;
@@ -28,6 +29,9 @@ interface PlayerState {
   prestigeLevel: number;
   skillNodesUnlocked: string[];
   inventoryCapacity: number;
+  expeditions: any[];
+  bestiary: string[];
+  quests: { title: string, desc: string, completed: boolean }[];
 
   level: number;
   xp: number;
@@ -62,6 +66,8 @@ interface PlayerState {
   prestige: () => void;
   unlockSkillNode: (nodeId: string, cost: number) => void;
   expandInventory: () => void;
+  startExpedition: (location: string) => void;
+  completeQuest: (index: number) => void;
 
   setPlayerName: (name: string) => void;
   setSpecter: (id: number) => void;
@@ -97,19 +103,32 @@ export const usePlayerStore = create<PlayerState>()(
     (set, get) => ({
       hasStarted: false,
       playerName: 'Alma Perdida',
+      // Existing
       currentSpecterId: 1, 
       unlockedSpecters: [1, 2, 3], // Starters
       specterLevel: 1,
       stellarDust: 0,
       defeatedPrimordials: [],
-
+      
+      // New features state
       titles: [],
       equippedTitle: null,
       pets: [],
       equippedPet: null,
       prestigeLevel: 0,
+      soulIndex: 1.0,
+      bestiary: [], // List of defeated enemy IDs
+      essencePieces: {}, // Map<string, number>
+      quests: [],
+      confused: false,
+      achievements: [],
       skillNodesUnlocked: [],
       inventoryCapacity: 30,
+      elementalAffinity: 'none',
+      triviasFailedHistory: [],
+      campaignCheckpoints: {},
+      expeditions: [],
+      dailyQuestCompleted: false,
 
       level: 1,
       xp: 0,
@@ -135,6 +154,12 @@ export const usePlayerStore = create<PlayerState>()(
       equipPet: (p) => set({ equippedPet: p }),
       unlockPet: (p) => set((state) => ({ pets: [...state.pets, p] })),
       expandInventory: () => set((state) => ({ inventoryCapacity: state.inventoryCapacity + 10 })),
+      startExpedition: (location: string) => set((state) => ({ expeditions: [...state.expeditions, { location, startTime: Date.now() }] })),
+      completeQuest: (index: number) => set((state) => {
+          const newQuests = [...state.quests];
+          newQuests[index] = { ...newQuests[index], completed: true };
+          return { quests: newQuests };
+      }),
       unlockSkillNode: (id, cost) => set((state) => {
         if (state.stellarDust >= cost && !state.skillNodesUnlocked.includes(id)) {
           return { stellarDust: state.stellarDust - cost, skillNodesUnlocked: [...state.skillNodesUnlocked, id] };
@@ -180,6 +205,21 @@ export const usePlayerStore = create<PlayerState>()(
           if (specter.passiveType === 'loot_chance') mods.lootChance += val;
           if (specter.passiveType === 'potion_effect') mods.potionMod += val;
         }
+
+        // Skill Tree Passives
+        state.skillNodesUnlocked.forEach(nodeId => {
+          const node = SKILL_NODES_CONFIG.find(n => n.id === nodeId);
+          if (node?.type === 'doubleEdged') {
+            if (node.buff?.stat === 'damage') mods.damage += node.buff.value;
+            if (node.debuff?.stat === 'hp') mods.hp -= node.debuff.value;
+          }
+          
+          if (nodeId === 'dmg_1') mods.damage += 0.10;
+          if (nodeId === 'dmg_2') mods.damage += 0.15;
+          if (nodeId === 'hp_1') mods.hp += 0.15;
+          if (nodeId === 'hp_2') mods.hp += 0.20;
+          if (nodeId === 'cosmos_1') mods.xp += 0.20;
+        });
 
         return mods;
       },

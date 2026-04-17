@@ -17,6 +17,7 @@ import { Campaign } from './pages/Campaign';
 import { Profile } from './pages/Profile';
 import { StarterSelection } from './pages/StarterSelection';
 import { Altar } from './pages/Altar';
+import { PetHatchery } from './pages/PetHatchery';
 import { CosmicTree } from './pages/CosmicTree';
 import { usePlayerStore } from './store/gameStore';
 
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/cosmos" element={<RequireStart><Cosmos /></RequireStart>} />
           <Route path="/profile" element={<RequireStart><Profile /></RequireStart>} />
           <Route path="/altar" element={<RequireStart><Altar /></RequireStart>} />
+          <Route path="/pets" element={<RequireStart><PetHatchery /></RequireStart>} />
           <Route path="/tree" element={<RequireStart><CosmicTree /></RequireStart>} />
         </Routes>
       </Layout>

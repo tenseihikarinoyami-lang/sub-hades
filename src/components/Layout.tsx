@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { usePlayerStore } from '../store/gameStore';
-import { Skull, Coins, Shield, Zap, Swords, Anvil, Sparkles, Map, Eye, User, Hexagon, Network } from 'lucide-react';
+import { Skull, Coins, Shield, Zap, Swords, Anvil, Sparkles, Map, Eye, User, Hexagon, Network, Egg } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -22,6 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { path: '/forge', label: 'Fragua', icon: <Anvil className="w-4 h-4" /> },
     { path: '/cosmos', label: 'Cosmos', icon: <Sparkles className="w-4 h-4" /> },
     { path: '/altar', label: 'Altar', icon: <Hexagon className="w-4 h-4" /> },
+    { path: '/pets', label: 'Incubadora', icon: <Egg className="w-4 h-4" /> },
     { path: '/tree', label: 'Lienzo', icon: <Network className="w-4 h-4" /> },
   ];
 

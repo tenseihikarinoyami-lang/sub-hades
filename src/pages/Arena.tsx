@@ -14,7 +14,7 @@ export function Arena() {
   const { 
     level, currentHp, maxHp, takeDamage, gainXp, addObolos, 
     incrementCombo, resetCombo, combo, equipped, specterClass,
-    potions, usePotion, addLoot
+    potions, usePotion, addLoot, equippedPet
   } = usePlayerStore();
   
   const [question, setQuestion] = useState<TriviaQuestion | null>(null);
@@ -32,7 +32,12 @@ export function Arena() {
   const [questionStartTime, setQuestionStartTime] = useState(0);
   const [isCursed, setIsCursed] = useState(false);
   const [fcts, setFcts] = useState<FCT[]>([]);
-  const [enemyShield, setEnemyShield] = useState(0); // For elemental shields
+  const [enemyShield, setEnemyShield] = useState(0);
+  
+  // New Mechanics for 24 improvements
+  const [consecutiveCorrect, setConsecutiveCorrect] = useState(0);
+  const [isVulnerable, setIsVulnerable] = useState(false);
+  const [weather, setWeather] = useState<'snow' | 'ash' | 'static' | null>(null);
 
   const addFct = (text: string, type: FCT['type'], target: 'player' | 'enemy') => {
     const id = Date.now() + Math.random();
@@ -112,7 +117,21 @@ export function Arena() {
       if (equipped.amulet) baseDamage += equipped.amulet.statBonus;
       if (specterClass === 'violence') baseDamage = Math.floor(baseDamage * 1.2);
       
-      let finalDamage = baseDamage + (combo * 5);
+      let finalDamage = Math.floor((baseDamage + (combo * 5)) * (1 + usePlayerStore.getState()._getGlobalModifiers().damage));
+      
+      // Vulnerability Window (3 correct trivias in <2s)
+      const isFast = timeTaken < 2000;
+      const newConsecutiveCorrect = isFast ? consecutiveCorrect + 1 : 0;
+      setConsecutiveCorrect(newConsecutiveCorrect);
+      
+      if (newConsecutiveCorrect >= 3) {
+          setIsVulnerable(true);
+          // Auto-reset after 5 seconds
+          setTimeout(() => setIsVulnerable(false), 5000);
+          setConsecutiveCorrect(0);
+      }
+
+      if (isVulnerable) finalDamage = Math.floor(finalDamage * 2);
       
       // Parry Modifier
       if (isParry) {
@@ -130,6 +149,11 @@ export function Arena() {
         setEnemyShield(prev => prev - 1);
         finalDamage = 0;
         addFct("ESCUDO ELEMENTAL", 'parry', 'enemy');
+      } else if (equippedPet) {
+          // Pet laser damage
+          const petDmg = Math.floor(finalDamage * 0.15); // 15% of player dmg as pet dmg
+          finalDamage += petDmg;
+          addFct(`+${petDmg} LÁSER`, 'heal', 'enemy'); // Using heal type for pet assistance
       }
       
       const newEnemyHp = Math.max(0, enemyHp - finalDamage);
@@ -191,13 +215,28 @@ export function Arena() {
   }
 
   return (
-    <motion.div 
-      className={cn("max-w-4xl mx-auto space-y-8", shake && "animate-[shake_0.5s_ease-in-out]")}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-    >
-      {/* Combat HUD */}
-      <div className="flex justify-between items-center glass-panel p-6 clip-diagonal relative">
+    <div className="relative w-full h-full">
+      {/* Weather Effects */}
+      {weather === 'snow' && (
+        <div 
+          className="absolute inset-0 z-0 bg-white/10 animate-pulse pointer-events-none" 
+          style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '20px 20px' }} 
+        />
+      )}
+      {weather === 'ash' && (
+        <div className="absolute inset-0 z-0 bg-gray-900/40 animate-bounce pointer-events-none" />
+      )}
+      {weather === 'static' && (
+        <div className="absolute inset-0 z-0 bg-white/5 animate-pulse pointer-events-none mix-blend-overlay" />
+      )}
+
+      <motion.div 
+        className={cn("max-w-4xl mx-auto space-y-8 relative z-10", shake && "animate-[shake_0.5s_ease-in-out]")}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        {/* Combat HUD */}
+        <div className="flex justify-between items-center glass-panel p-6 clip-diagonal relative">
         {/* Potion Button */}
         <button 
           onClick={usePotion}
@@ -260,7 +299,7 @@ export function Arena() {
         </div>
 
         {/* Enemy Side */}
-        <div className="flex-1 text-right flex flex-col items-end relative">
+        <div className={cn("flex-1 text-right flex flex-col items-end relative transition-colors duration-200", shake ? "bg-red-950/20 border-red-500/20" : "")}>
           <AnimatePresence>
             {fcts.filter(f => f.target === 'enemy').map(fct => (
               <motion.div
@@ -343,6 +382,7 @@ export function Arena() {
             })}
           </div>
 
+{/* 
           <AnimatePresence>
             {showExplanation && (
               <motion.div 
@@ -370,8 +410,10 @@ export function Arena() {
               </motion.div>
             )}
           </AnimatePresence>
+*/}
         </div>
       )}
-    </motion.div>
+      </motion.div>
+    </div>
   );
 }

@@ -4,28 +4,7 @@ import { motion } from 'motion/react';
 import { Sparkles, X, Lock, Unlock } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useNavigate } from 'react-router-dom';
-
-interface SkillNode {
-  id: string;
-  name: string;
-  desc: string;
-  cost: number;
-  x: number;
-  y: number;
-  connections: string[];
-}
-
-const SKILL_NODES: SkillNode[] = [
-  { id: 'origin', name: 'El Despertar', desc: 'El nodo central del lienzo.', cost: 0, x: 2000, y: 2000, connections: ['dmg_1', 'hp_1', 'vampyr'] },
-  { id: 'dmg_1', name: 'Trazo de Sangre', desc: '+10% Daño Base', cost: 5, x: 2000, y: 1800, connections: ['dmg_2', 'crit_1'] },
-  { id: 'hp_1', name: 'Lienzo Resistente', desc: '+15% Vida Máxima', cost: 5, x: 1800, y: 2000, connections: ['hp_2'] },
-  { id: 'vampyr', name: 'Path of the Vampyr', desc: 'Al ganar Óbolos en combate, te curas un 10% de tu Vida Máxima.', cost: 15, x: 2200, y: 2000, connections: ['vampyr_2'] },
-  { id: 'dmg_2', name: 'Color Escarlata', desc: '+15% Daño Base', cost: 10, x: 2000, y: 1600, connections: [] },
-  { id: 'crit_1', name: 'Pintura Letal', desc: '+10% Probabilidad Crítica', cost: 12, x: 2200, y: 1800, connections: [] },
-  { id: 'hp_2', name: 'Óleo Divino', desc: '+20% Vida Máxima', cost: 10, x: 1600, y: 2000, connections: [] },
-  { id: 'vampyr_2', name: 'Sed Inmortal', desc: 'Aumenta el robo de vida por Óbolos al 25%.', cost: 25, x: 2400, y: 2000, connections: [] },
-  { id: 'cosmos_1', name: 'Inspiración Profunda', desc: '+20% Ganancia de Polvo Estelar', cost: 15, x: 1800, y: 1800, connections: ['dmg_1', 'hp_1'] },
-];
+import { SKILL_NODES_CONFIG as SKILL_NODES, SkillNode } from '../lib/skillNodes';
 
 export function CosmicTree() {
   const { stellarDust, skillNodesUnlocked, unlockSkillNode } = usePlayerStore();
@@ -156,9 +135,9 @@ export function CosmicTree() {
                   className={cn(
                     "w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 relative group",
                     isUnlocked 
-                      ? "bg-yellow-600 border-4 border-yellow-300 shadow-[0_0_30px_rgba(234,179,8,0.8)]" 
+                      ? (node.type === 'doubleEdged' ? "bg-red-800 border-4 border-red-500 shadow-[0_0_30px_rgba(239,68,68,0.8)]" : "bg-yellow-600 border-4 border-yellow-300 shadow-[0_0_30px_rgba(234,179,8,0.8)]")
                       : canUnlock 
-                        ? "bg-hades-bg border-2 border-yellow-500/50 hover:bg-yellow-900/30 cursor-pointer shadow-[0_0_15px_rgba(234,179,8,0.3)] animate-pulse"
+                        ? (node.type === 'doubleEdged' ? "bg-red-950 border-2 border-red-500/50 hover:bg-red-900/30 cursor-pointer shadow-[0_0_15px_rgba(239,68,68,0.3)] animate-pulse" : "bg-hades-bg border-2 border-yellow-500/50 hover:bg-yellow-900/30 cursor-pointer shadow-[0_0_15px_rgba(234,179,8,0.3)] animate-pulse")
                         : "bg-black border-2 border-white/10 opacity-50 cursor-not-allowed"
                   )}
                 >
