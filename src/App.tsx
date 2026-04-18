@@ -19,6 +19,7 @@ import { StarterSelection } from './pages/StarterSelection';
 import { Altar } from './pages/Altar';
 import { PetHatchery } from './pages/PetHatchery';
 import { CosmicTree } from './pages/CosmicTree';
+import { Alchemy } from './pages/Alchemy';
 import { usePlayerStore } from './store/gameStore';
 
 function RequireStart({ children }: { children: React.ReactNode }) {
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/altar" element={<RequireStart><Altar /></RequireStart>} />
           <Route path="/pets" element={<RequireStart><PetHatchery /></RequireStart>} />
           <Route path="/tree" element={<RequireStart><CosmicTree /></RequireStart>} />
+          <Route path="/alchemy" element={<RequireStart><Alchemy /></RequireStart>} />
         </Routes>
       </Layout>
     </Router>

@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, Type, Modality } from "@google/genai";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -7,6 +7,97 @@ export interface TriviaQuestion {
   options: string[];
   correctAnswerIndex: number;
   explanation: string;
+}
+
+let currentAudioSource: AudioBufferSourceNode | null = null;
+let currentAudioContext: AudioContext | null = null;
+
+export function stopSpeech() {
+  if (currentAudioSource) {
+    try {
+      currentAudioSource.stop();
+    } catch(e) {}
+    currentAudioSource = null;
+  }
+}
+
+function playPCM(base64Data: string) {
+    const binaryString = atob(base64Data);
+    const len = binaryString.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+    }
+    
+    // It's PCM16. Need to convert to Float32.
+    const float32Data = new Float32Array(bytes.length / 2);
+    const dataView = new DataView(bytes.buffer);
+    for (let i = 0; i < float32Data.length; i++) {
+        const int16 = dataView.getInt16(i * 2, true);
+        float32Data[i] = int16 / 32768.0;
+    }
+
+    if (!currentAudioContext) {
+      currentAudioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+    const audioCtx = currentAudioContext;
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    
+    const audioBuffer = audioCtx.createBuffer(1, float32Data.length, 24000);
+    audioBuffer.getChannelData(0).set(float32Data);
+    
+    const source = audioCtx.createBufferSource();
+    source.buffer = audioBuffer;
+    source.connect(audioCtx.destination);
+    source.start(0);
+    currentAudioSource = source;
+}
+
+export async function speakWithCharon(text: string) {
+  try {
+     stopSpeech();
+     
+     // Fallback to Web Speech API if no Gemini TTS available or just as backup
+     if (!process.env.GEMINI_API_KEY) {
+         if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'es-ES';
+            msg.pitch = 0.5;
+            window.speechSynthesis.speak(msg);
+         }
+         return;
+     }
+
+     const response = await ai.models.generateContent({
+        model: "gemini-3.1-flash-tts-preview",
+        contents: [{ parts: [{ text: text }] }],
+        config: {
+          responseModalities: [Modality.AUDIO],
+          speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Charon' }, 
+              },
+          },
+        },
+      });
+
+      const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (base64Audio) {
+         playPCM(base64Audio);
+      }
+  } catch (error) {
+     console.error("Gemini TTS failed, falling back to browser TTS:", error);
+     if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'es-ES';
+        msg.pitch = 0.5;
+        window.speechSynthesis.speak(msg);
+     }
+  }
 }
 
 export async function generateTriviaQuestion(

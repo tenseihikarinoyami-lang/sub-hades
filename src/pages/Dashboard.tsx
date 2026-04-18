@@ -84,7 +84,17 @@ export function Dashboard() {
 
           {/* Secret Bosses */}
           <Link to="/primordials" className="lg:col-span-2 relative group overflow-hidden glass-panel clip-diagonal hover:border-hades-purple/80 transition-all duration-500">
-             {/* ...existing code... */}
+             <div className="absolute inset-0 bg-gradient-to-r from-hades-purple/20 to-transparent opacity-50 group-hover:opacity-100 transition-opacity" />
+             <div className="relative z-10 h-full p-6 flex flex-col justify-between">
+               <div className="flex justify-between items-start">
+                 <ShieldAlert className="w-10 h-10 text-hades-purple drop-shadow-[0_0_10px_rgba(168,85,247,0.8)]" />
+                 <span className="text-xs font-bold tracking-widest uppercase text-hades-purple border border-hades-purple/30 px-2 py-1 bg-hades-purple/10">Extremo</span>
+               </div>
+               <div>
+                 <h4 className="font-display text-2xl uppercase tracking-widest text-white group-hover:text-hades-purple transition-colors">Primordiales</h4>
+                 <p className="text-gray-400 mt-2 text-xs font-bold tracking-widest uppercase">Jefes Ocultos • Efectos Globales</p>
+               </div>
+             </div>
           </Link>
 
           {/* Bestiary entrance */}

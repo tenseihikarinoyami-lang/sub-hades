@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePlayerStore } from '../store/gameStore';
-import { generateTriviaQuestion, TriviaQuestion } from '../lib/gemini';
+import { generateTriviaQuestion, TriviaQuestion, speakWithCharon } from '../lib/gemini';
 import { rollLoot } from '../lib/rpg';
 import { motion, AnimatePresence } from 'motion/react';
 import { Swords, ArrowRight, FlaskConical, Gift, Skull } from 'lucide-react';
@@ -38,6 +38,9 @@ export function Arena() {
   const [consecutiveCorrect, setConsecutiveCorrect] = useState(0);
   const [isVulnerable, setIsVulnerable] = useState(false);
   const [weather, setWeather] = useState<'snow' | 'ash' | 'static' | null>(null);
+  
+  // Prefetching buffer
+  const nextQuestionPromise = useRef<Promise<TriviaQuestion> | null>(null);
 
   const addFct = (text: string, type: FCT['type'], target: 'player' | 'enemy') => {
     const id = Date.now() + Math.random();
@@ -54,14 +57,29 @@ export function Arena() {
   }, [currentHp, navigate]);
 
   const speakQuestion = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const msg = new SpeechSynthesisUtterance(text);
-      msg.lang = 'es-ES';
-      msg.rate = 0.9;
-      msg.pitch = 0.5; // dark voice
-      window.speechSynthesis.speak(msg);
-    }
+     speakWithCharon(text);
+  };
+
+  const getDifficulty = (cursed: boolean) => {
+    let diff: 'Fácil' | 'Normal' | 'Difícil' | 'Extrema' | 'Pesadilla' = 'Fácil';
+    if (level > 4) diff = 'Normal';
+    if (level > 9) diff = 'Difícil';
+    if (level > 15) diff = 'Extrema';
+    if (level > 25) diff = 'Pesadilla';
+    if (cursed) diff = 'Pesadilla';
+    return diff;
+  };
+
+  const prefetchNextQuestion = () => {
+    const willBeCursed = Math.random() < 0.15;
+    const diff = getDifficulty(willBeCursed);
+    
+    // Start fetching and store promise
+    nextQuestionPromise.current = generateTriviaQuestion(diff).then(q => {
+      // Small hack to attach the cursed state to the prefetched question
+      (q as any)._prefetchedCursed = willBeCursed;
+      return q;
+    });
   };
 
   const loadQuestion = async () => {
@@ -71,23 +89,27 @@ export function Arena() {
     setShowExplanation(false);
     setDroppedLoot(null);
     
-    // Cursed Question chance (15%)
-    const cursed = Math.random() < 0.15;
-    setIsCursed(cursed);
+    let q: TriviaQuestion;
     
-    // Pass difficulty based on level
-    let diff: 'Fácil' | 'Normal' | 'Difícil' | 'Extrema' | 'Pesadilla' = 'Fácil';
-    if (level > 4) diff = 'Normal';
-    if (level > 9) diff = 'Difícil';
-    if (level > 15) diff = 'Extrema';
-    if (level > 25) diff = 'Pesadilla';
-    if (cursed) diff = 'Pesadilla'; // Force max difficulty for cursed
-
-    const q = await generateTriviaQuestion(diff);
+    if (nextQuestionPromise.current) {
+        // Await the prefetched question
+        q = await nextQuestionPromise.current;
+        setIsCursed((q as any)._prefetchedCursed || false);
+        nextQuestionPromise.current = null; // consume
+    } else {
+        // Fallback if no prefetch ready
+        const cursed = Math.random() < 0.15;
+        setIsCursed(cursed);
+        q = await generateTriviaQuestion(getDifficulty(cursed));
+    }
+    
     setQuestion(q);
     speakQuestion(q.question);
     setQuestionStartTime(Date.now());
     setLoading(false);
+    
+    // Immediately start prefetching the next one in the background
+    prefetchNextQuestion();
   };
 
   useEffect(() => {
@@ -156,6 +178,18 @@ export function Arena() {
           addFct(`+${petDmg} LÁSER`, 'heal', 'enemy'); // Using heal type for pet assistance
       }
       
+      if (isCursed) {
+        // Cursed Side effect even on correct
+        const effect = Math.random();
+        if (effect > 0.5) {
+            takeDamage(10);
+            addFct("TRIBUTO MALDITO (-10 HP)", 'damage', 'player');
+        } else {
+            setConsecutiveCorrect(0);
+            addFct("AMNESIA CORTA", 'parry', 'player');
+        }
+      }
+
       const newEnemyHp = Math.max(0, enemyHp - finalDamage);
       setEnemyHp(newEnemyHp);
       

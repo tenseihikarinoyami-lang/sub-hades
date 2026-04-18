@@ -1,12 +1,17 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { usePlayerStore } from '../store/gameStore';
-import { Skull, Coins, Shield, Zap, Swords, Anvil, Sparkles, Map, Eye, User, Hexagon, Network, Egg } from 'lucide-react';
+import { Skull, Coins, Shield, Zap, Swords, Anvil, Sparkles, Map, Eye, User, Hexagon, Network, Egg, FlaskConical } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { level, currentHp, maxHp, obolos, xp, memoryFragments, playerName, stellarDust, equippedTitle } = usePlayerStore();
+  const { level, currentHp, maxHp, obolos, xp, memoryFragments, playerName, stellarDust, equippedTitle, checkAndResetQuests } = usePlayerStore();
   const location = useLocation();
+
+  useEffect(() => {
+    checkAndResetQuests();
+  }, [checkAndResetQuests]);
+
   const xpNeeded = level * 100;
   const xpPercent = (xp / xpNeeded) * 100;
   const hpPercent = (currentHp / maxHp) * 100;
@@ -20,6 +25,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { path: '/primordials', label: 'Primordiales', icon: <Eye className="w-4 h-4" /> },
     { path: '/equipment', label: 'Arsenal', icon: <Shield className="w-4 h-4" /> },
     { path: '/forge', label: 'Fragua', icon: <Anvil className="w-4 h-4" /> },
+    { path: '/alchemy', label: 'Alquimia', icon: <FlaskConical className="w-4 h-4" /> },
     { path: '/cosmos', label: 'Cosmos', icon: <Sparkles className="w-4 h-4" /> },
     { path: '/altar', label: 'Altar', icon: <Hexagon className="w-4 h-4" /> },
     { path: '/pets', label: 'Incubadora', icon: <Egg className="w-4 h-4" /> },
@@ -67,18 +73,18 @@ export function Layout({ children }: { children: ReactNode }) {
           </Link>
           
           {/* Player Quick Stats */}
-          <div className="flex flex-wrap items-center justify-center gap-6 text-sm md:text-base glass-panel px-6 py-2 clip-diagonal">
-            <div className="flex items-center gap-2">
-              <span className="text-gray-400 font-bold tracking-widest text-xs">LVL</span>
-              <span className="font-display font-bold text-white text-2xl drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">{level}</span>
+          <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6 text-xs md:text-base glass-panel px-3 md:px-6 py-2 clip-diagonal w-full xl:w-auto">
+            <div className="flex items-center gap-1 md:gap-2">
+              <span className="text-gray-400 font-bold tracking-widest text-[10px] md:text-xs">LVL</span>
+              <span className="font-display font-bold text-white text-xl md:text-2xl drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">{level}</span>
             </div>
             
-            <div className="flex flex-col w-28 md:w-36 gap-1.5">
-              <div className="flex justify-between text-[10px] font-bold tracking-widest uppercase">
+            <div className="flex flex-col w-20 md:w-36 gap-1 md:gap-1.5">
+              <div className="flex justify-between text-[8px] md:text-[10px] font-bold tracking-widest uppercase">
                 <span className="text-hades-accent">Cosmos</span>
                 <span className="text-gray-300">{Math.floor(xp)}/{xpNeeded}</span>
               </div>
-              <div className="h-2 bg-black/80 rounded-full overflow-hidden border border-hades-accent/30 shadow-[inset_0_0_5px_rgba(0,0,0,1)]">
+              <div className="h-1.5 md:h-2 bg-black/80 rounded-full overflow-hidden border border-hades-accent/30 shadow-[inset_0_0_5px_rgba(0,0,0,1)]">
                 <div 
                   className="h-full bg-hades-accent transition-all duration-500 shadow-[0_0_10px_rgba(0,240,255,0.8)]"
                   style={{ width: `${Math.min(100, xpPercent)}%` }}
@@ -86,12 +92,12 @@ export function Layout({ children }: { children: ReactNode }) {
               </div>
             </div>
 
-            <div className="flex flex-col w-28 md:w-36 gap-1.5">
-              <div className="flex justify-between text-[10px] font-bold tracking-widest uppercase">
+            <div className="flex flex-col w-20 md:w-36 gap-1 md:gap-1.5">
+              <div className="flex justify-between text-[8px] md:text-[10px] font-bold tracking-widest uppercase">
                 <span className="text-red-500">Alma</span>
                 <span className="text-gray-300">{Math.floor(currentHp)}/{maxHp}</span>
               </div>
-              <div className="h-2 bg-black/80 rounded-full overflow-hidden border border-red-500/30 shadow-[inset_0_0_5px_rgba(0,0,0,1)]">
+              <div className="h-1.5 md:h-2 bg-black/80 rounded-full overflow-hidden border border-red-500/30 shadow-[inset_0_0_5px_rgba(0,0,0,1)]">
                 <div 
                   className="h-full bg-red-600 transition-all duration-500 shadow-[0_0_10px_rgba(255,0,0,0.8)]"
                   style={{ width: `${Math.max(0, Math.min(100, hpPercent))}%` }}
@@ -99,28 +105,28 @@ export function Layout({ children }: { children: ReactNode }) {
               </div>
             </div>
 
-            <div className="flex items-center gap-4 border-l border-white/10 pl-4">
+            <div className="flex items-center gap-2 md:gap-4 border-l border-white/10 pl-2 md:pl-4">
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-gray-500 uppercase tracking-widest">Óbolos</span>
+                <span className="text-[8px] md:text-[10px] text-gray-500 uppercase tracking-widest">Óbolos</span>
                 <div className="flex items-center gap-1 text-yellow-400">
-                  <Coins className="w-4 h-4 shadow-yellow-400/50" />
-                  <span className="font-bold text-lg">{obolos}</span>
+                  <Coins className="w-3 h-3 md:w-4 md:h-4 shadow-yellow-400/50" />
+                  <span className="font-bold text-sm md:text-lg">{obolos}</span>
                 </div>
               </div>
               
               <div className="flex flex-col items-center">
-                <span className="text-[10px] text-gray-500 uppercase tracking-widest">Fragmentos</span>
+                <span className="text-[8px] md:text-[10px] text-gray-500 uppercase tracking-widest">Fragmentos</span>
                 <div className="flex items-center gap-1 text-hades-purple glow-purple">
-                  <Eye className="w-4 h-4 shadow-purple-500/50" />
-                  <span className="font-bold text-lg neon-text-purple">{memoryFragments}</span>
+                  <Eye className="w-3 h-3 md:w-4 md:h-4 shadow-purple-500/50" />
+                  <span className="font-bold text-sm md:text-lg neon-text-purple">{memoryFragments}</span>
                 </div>
               </div>
 
                <div className="flex flex-col items-center hidden sm:flex">
-                <span className="text-[10px] text-gray-500 uppercase tracking-widest">Polvo Est.</span>
+                <span className="text-[8px] md:text-[10px] text-gray-500 uppercase tracking-widest">Polvo Est.</span>
                 <div className="flex items-center gap-1 text-yellow-200">
-                  <Sparkles className="w-4 h-4 shadow-yellow-200/50" />
-                  <span className="font-bold text-lg">{stellarDust}</span>
+                  <Sparkles className="w-3 h-3 md:w-4 md:h-4 shadow-yellow-200/50" />
+                  <span className="font-bold text-sm md:text-lg">{stellarDust}</span>
                 </div>
               </div>
             </div>
@@ -128,7 +134,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
           
           {/* Navigation Bar */}
-          <div className="max-w-7xl mx-auto mt-6 flex justify-center flex-wrap gap-2 md:gap-4">
+          <div className="max-w-7xl mx-auto mt-4 md:mt-6 flex overflow-x-auto pb-2 md:pb-0 md:flex-wrap justify-start md:justify-center gap-2 md:gap-4 snap-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {navLinks.map((link) => {
               const isActive = location.pathname === link.path;
               return (
@@ -136,7 +142,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   key={link.path}
                   to={link.path}
                   className={cn(
-                    "flex items-center gap-2 px-5 py-2.5 text-xs md:text-sm uppercase tracking-[0.2em] font-bold transition-all duration-300 clip-diagonal relative group overflow-hidden",
+                    "flex-shrink-0 snap-center flex items-center gap-2 px-4 md:px-5 py-2 md:py-2.5 text-[10px] md:text-sm uppercase tracking-[0.2em] font-bold transition-all duration-300 clip-diagonal relative group overflow-hidden",
                     isActive 
                       ? "text-white neon-border bg-hades-primary/20" 
                       : "text-gray-400 border border-white/5 hover:border-hades-primary/40 hover:text-white hover:bg-hades-primary/10"

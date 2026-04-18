@@ -32,6 +32,8 @@ interface PlayerState {
   expeditions: any[];
   bestiary: string[];
   quests: { title: string, desc: string, completed: boolean }[];
+  lastQuestReset: number;
+  areDailyQuestsCompleted: boolean;
 
   level: number;
   xp: number;
@@ -69,6 +71,9 @@ interface PlayerState {
   startExpedition: (location: string) => void;
   completeQuest: (index: number) => void;
 
+  markDailyQuestCompleted: () => void;
+  checkAndResetQuests: () => void;
+  
   setPlayerName: (name: string) => void;
   setSpecter: (id: number) => void;
   upgradeSpecter: () => void;
@@ -128,7 +133,8 @@ export const usePlayerStore = create<PlayerState>()(
       triviasFailedHistory: [],
       campaignCheckpoints: {},
       expeditions: [],
-      dailyQuestCompleted: false,
+      areDailyQuestsCompleted: false,
+      lastQuestReset: 0,
 
       level: 1,
       xp: 0,
@@ -148,17 +154,35 @@ export const usePlayerStore = create<PlayerState>()(
 
       // New actions
       setHasStarted: () => set({ hasStarted: true }),
-      unlockSpecter: (id) => set((state) => ({ unlockedSpecters: [...new Set([...state.unlockedSpecters, id])] })),
+      unlockSpecter: (id) => set((state) => ({ unlockedSpecters: [...new Set([...(state.unlockedSpecters || []), id])] })),
       equipTitle: (t) => set({ equippedTitle: t }),
-      unlockTitle: (t) => set((state) => ({ titles: [...new Set([...state.titles, t])] })),
+      unlockTitle: (t) => set((state) => ({ titles: [...new Set([...(state.titles || []), t])] })),
       equipPet: (p) => set({ equippedPet: p }),
-      unlockPet: (p) => set((state) => ({ pets: [...state.pets, p] })),
-      expandInventory: () => set((state) => ({ inventoryCapacity: state.inventoryCapacity + 10 })),
-      startExpedition: (location: string) => set((state) => ({ expeditions: [...state.expeditions, { location, startTime: Date.now() }] })),
+      unlockPet: (p) => set((state) => ({ pets: [...(state.pets || []), p] })),
+      expandInventory: () => set((state) => ({ inventoryCapacity: (state.inventoryCapacity || 30) + 10 })),
+      startExpedition: (location: string) => set((state) => ({ expeditions: [...(state.expeditions || []), { location, startTime: Date.now() }] })),
       completeQuest: (index: number) => set((state) => {
-          const newQuests = [...state.quests];
-          newQuests[index] = { ...newQuests[index], completed: true };
+          const newQuests = [...(state.quests || [])];
+          if(newQuests[index]) {
+            newQuests[index] = { ...newQuests[index], completed: true };
+          }
           return { quests: newQuests };
+      }),
+      markDailyQuestCompleted: () => set({ areDailyQuestsCompleted: true }),
+      checkAndResetQuests: () => set((state) => {
+          const now = Date.now();
+          const oneDay = 24 * 60 * 60 * 1000;
+          if (now - state.lastQuestReset > oneDay) {
+              return {
+                  lastQuestReset: now,
+                  quests: [
+                      { title: "Sangre de los Caídos", desc: "Derrota a 10 espectros.", completed: false },
+                      { title: "Conocimiento Absoluto", desc: "Consigue 5 trivias perfectas (menos de 3s).", completed: false },
+                      { title: "Tributo a Caronte", desc: "Gana 150 Óbolos.", completed: false }
+                  ]
+              };
+          }
+          return state;
       }),
       unlockSkillNode: (id, cost) => set((state) => {
         if (state.stellarDust >= cost && !state.skillNodesUnlocked.includes(id)) {
@@ -214,11 +238,10 @@ export const usePlayerStore = create<PlayerState>()(
             if (node.debuff?.stat === 'hp') mods.hp -= node.debuff.value;
           }
           
-          if (nodeId === 'dmg_1') mods.damage += 0.10;
-          if (nodeId === 'dmg_2') mods.damage += 0.15;
-          if (nodeId === 'hp_1') mods.hp += 0.15;
-          if (nodeId === 'hp_2') mods.hp += 0.20;
-          if (nodeId === 'cosmos_1') mods.xp += 0.20;
+          if (nodeId === 'zeus_1') mods.xp += 0.10;
+          if (nodeId === 'poseidon_1') mods.lootChance += 0.15;
+          if (nodeId === 'poseidon_2') mods.hp += 0.20;
+          if (nodeId === 'ares_1') mods.damage += 0.15;
         });
 
         return mods;

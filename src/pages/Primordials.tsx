@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePlayerStore } from '../store/gameStore';
-import { generateTriviaQuestion, TriviaQuestion } from '../lib/gemini';
+import { generateTriviaQuestion, TriviaQuestion, speakWithCharon } from '../lib/gemini';
 import { motion, AnimatePresence } from 'motion/react';
 import { Eye, ArrowRight, Skull, ShieldUser } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -42,14 +42,7 @@ export function Primordials() {
   };
 
   const speakQuestion = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const msg = new SpeechSynthesisUtterance(text);
-      msg.lang = 'es-ES';
-      msg.rate = 0.85;
-      msg.pitch = 0.2; // Extra dark voice
-      window.speechSynthesis.speak(msg);
-    }
+    speakWithCharon(text);
   };
 
   const loadQuestion = async (boss: PrimordialDef) => {
@@ -154,52 +147,55 @@ export function Primordials() {
         </div>
 
         {/* Question Area */}
-        {question && (
-          <div className="glass-panel p-8 md:p-12 clip-diagonal relative min-h-[300px]">
-             {loading && (
-              <div className="absolute inset-0 bg-black/60 backdrop-blur-sm z-10 flex items-center justify-center">
-                 <div className={`w-10 h-10 border-4 border-t-transparent rounded-full animate-spin ${selectedBoss.theme.split(' ')[0].replace('text-', 'border-')}`} />
-              </div>
-            )}
-            
-            <h3 className="text-2xl md:text-4xl font-display mb-10 text-center leading-tight drop-shadow-[0_2px_2px_rgba(0,0,0,1)] text-white">
-              {question.question}
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {question.options.map((option, index) => {
-                let btnClass = "glass-panel p-5 text-left transition-colors border border-white/10 hover:bg-white/5 font-bold tracking-wide text-sm md:text-base";
-                
-                if (selectedAnswer !== null) {
-                  if (index === question.correctAnswerIndex) {
-                    btnClass = "glass-panel p-5 text-left bg-green-900/40 border border-green-500 text-green-400 font-bold";
-                  } else if (index === selectedAnswer) {
-                    btnClass = "glass-panel p-5 text-left bg-red-900/40 border border-red-500 text-red-400 font-bold";
-                  } else {
-                    btnClass = "glass-panel p-5 text-left opacity-30 border border-white/5";
-                  }
-                }
-                return (
-                  <button key={index} onClick={() => handleAnswer(index)} disabled={selectedAnswer !== null} className={btnClass}>
-                    <span className={`mr-4 font-mono ${selectedBoss.theme.split(' ')[0]}`}>{index + 1}.</span>
-                    {option}
-                  </button>
-                );
-              })}
+        <div className="glass-panel p-8 md:p-12 clip-diagonal relative min-h-[300px]">
+           {loading && (
+            <div className="absolute inset-0 bg-black/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center">
+               <div className={`w-12 h-12 border-4 border-t-transparent rounded-full animate-spin ${selectedBoss.theme.split(' ')[0].replace('text-', 'border-')}`} />
+               <p className="mt-4 text-xs font-bold tracking-widest uppercase text-gray-400 animate-pulse">Tejiendo el hilo del destino...</p>
             </div>
+          )}
+          
+          {question && (
+            <>
+              <h3 className="text-2xl md:text-4xl font-display mb-10 text-center leading-tight drop-shadow-[0_2px_2px_rgba(0,0,0,1)] text-white">
+                {question.question}
+              </h3>
 
-            <AnimatePresence>
-              {showExplanation && (
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className={`mt-8 p-6 bg-black/60 border-l-4 backdrop-blur-md ${selectedBoss.theme}`}>
-                  <p className="text-gray-200 mb-6 text-sm md:text-base leading-relaxed font-bold">{question.explanation}</p>
-                  <button onClick={nextTurn} className={`w-full flex items-center justify-center gap-2 bg-black bg-opacity-50 border hover:bg-opacity-80 transition-colors uppercase tracking-widest text-sm font-bold py-4 ${selectedBoss.theme}`}>
-                    Siguiente Juicio <ArrowRight className="w-5 h-5" />
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {question.options.map((option, index) => {
+                  let btnClass = "glass-panel p-5 text-left transition-colors border border-white/10 hover:bg-white/5 font-bold tracking-wide text-sm md:text-base";
+                  
+                  if (selectedAnswer !== null) {
+                    if (index === question.correctAnswerIndex) {
+                      btnClass = "glass-panel p-5 text-left bg-green-900/40 border border-green-500 text-green-400 font-bold";
+                    } else if (index === selectedAnswer) {
+                      btnClass = "glass-panel p-5 text-left bg-red-900/40 border border-red-500 text-red-400 font-bold";
+                    } else {
+                      btnClass = "glass-panel p-5 text-left opacity-30 border border-white/5";
+                    }
+                  }
+                  return (
+                    <button key={index} onClick={() => handleAnswer(index)} disabled={selectedAnswer !== null} className={btnClass}>
+                      <span className={`mr-4 font-mono ${selectedBoss.theme.split(' ')[0]}`}>{index + 1}.</span>
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <AnimatePresence>
+                {showExplanation && (
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className={`mt-8 p-6 bg-black/60 border-l-4 backdrop-blur-md ${selectedBoss.theme}`}>
+                    <p className="text-gray-200 mb-6 text-sm md:text-base leading-relaxed font-bold">{question.explanation}</p>
+                    <button onClick={nextTurn} className={`w-full flex items-center justify-center gap-2 bg-black bg-opacity-50 border hover:bg-opacity-80 transition-colors uppercase tracking-widest text-sm font-bold py-4 ${selectedBoss.theme}`}>
+                      Siguiente Juicio <ArrowRight className="w-5 h-5" />
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </>
+          )}
+        </div>
       </motion.div>
     );
   }
@@ -217,7 +213,7 @@ export function Primordials() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {PRIMORDIALS.map(boss => {
           const canAfford = memoryFragments >= boss.cost;
-          const isDefeated = defeatedPrimordials.includes(boss.id);
+          const isDefeated = (defeatedPrimordials || []).includes(boss.id);
           
           return (
             <div key={boss.id} className={cn(

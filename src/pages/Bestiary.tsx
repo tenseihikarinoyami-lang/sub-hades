@@ -1,11 +1,3 @@
-import React from 'react';
-import { usePlayerStore } from '../store/gameStore';
-import { motion } from 'motion/react';
-import { BookOpen, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { PRIMORDIALS } from '../lib/primordials';
-import { SPECTERS } from '../lib/specters';
-
 import React, { useState } from 'react';
 import { usePlayerStore } from '../store/gameStore';
 import { motion, AnimatePresence } from 'motion/react';

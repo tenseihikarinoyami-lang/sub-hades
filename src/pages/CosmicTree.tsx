@@ -120,6 +120,18 @@ export function CosmicTree() {
             
             const canUnlock = !isUnlocked && hasConnection && stellarDust >= node.cost;
 
+            let bgColor = "bg-yellow-600";
+            let borderColor = "border-yellow-300";
+            let shadowColor = "shadow-[0_0_30px_rgba(234,179,8,0.8)]";
+            
+            if (node.godTheme === 'zeus') { bgColor = "bg-blue-600"; borderColor = "border-blue-300"; shadowColor="shadow-[0_0_30px_rgba(59,130,246,0.8)]"; }
+            else if (node.godTheme === 'poseidon') { bgColor = "bg-cyan-600"; borderColor = "border-cyan-300"; shadowColor="shadow-[0_0_30px_rgba(6,182,212,0.8)]"; }
+            else if (node.godTheme === 'athena') { bgColor = "bg-yellow-800"; borderColor = "border-yellow-100"; shadowColor="shadow-[0_0_30px_rgba(253,224,71,0.8)]"; }
+            else if (node.godTheme === 'ares') { bgColor = "bg-red-700"; borderColor = "border-red-400"; shadowColor="shadow-[0_0_30px_rgba(239,68,68,0.8)]"; }
+
+            if (node.type === 'doubleEdged') { bgColor = "bg-red-900"; borderColor="border-red-600"; shadowColor="shadow-[0_0_30px_rgba(153,27,27,0.8)]"; }
+            if (node.type === 'blessing') { bgColor = "bg-white"; borderColor="border-yellow-500"; shadowColor="shadow-[0_0_30px_rgba(255,255,255,0.8)]"; }
+
             return (
               <div 
                 key={node.id}
@@ -135,24 +147,25 @@ export function CosmicTree() {
                   className={cn(
                     "w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 relative group",
                     isUnlocked 
-                      ? (node.type === 'doubleEdged' ? "bg-red-800 border-4 border-red-500 shadow-[0_0_30px_rgba(239,68,68,0.8)]" : "bg-yellow-600 border-4 border-yellow-300 shadow-[0_0_30px_rgba(234,179,8,0.8)]")
+                      ? `${bgColor} border-4 ${borderColor} ${shadowColor}`
                       : canUnlock 
-                        ? (node.type === 'doubleEdged' ? "bg-red-950 border-2 border-red-500/50 hover:bg-red-900/30 cursor-pointer shadow-[0_0_15px_rgba(239,68,68,0.3)] animate-pulse" : "bg-hades-bg border-2 border-yellow-500/50 hover:bg-yellow-900/30 cursor-pointer shadow-[0_0_15px_rgba(234,179,8,0.3)] animate-pulse")
+                        ? (node.type === 'doubleEdged' ? "bg-red-950 border-2 border-red-500/50 hover:bg-red-900/30 cursor-pointer shadow-[0_0_15px_rgba(239,68,68,0.3)] animate-pulse" : "bg-hades-bg border-2 border-gray-500/50 hover:bg-gray-800/80 cursor-pointer animate-pulse")
                         : "bg-black border-2 border-white/10 opacity-50 cursor-not-allowed"
                   )}
                 >
-                  {isUnlocked ? <Unlock className="w-6 h-6 text-yellow-100" /> : <Lock className="w-6 h-6 text-gray-500" />}
+                  {isUnlocked ? <Unlock className={cn("w-6 h-6", node.type === 'blessing' ? "text-yellow-600" : "text-white")} /> : <Lock className="w-6 h-6 text-gray-500" />}
                   
                   {/* Tooltip */}
-                  <div className="absolute top-full mt-4 left-1/2 -translate-x-1/2 w-64 p-4 bg-black/90 border border-yellow-600/50 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none backdrop-blur-md">
-                     <h4 className={cn("font-bold uppercase tracking-widest text-sm mb-2", isUnlocked ? "text-yellow-400" : "text-gray-300")}>{node.name}</h4>
+                  <div className="absolute top-full mt-4 left-1/2 -translate-x-1/2 w-64 p-4 bg-black/95 border border-white/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none backdrop-blur-md">
+                     <h4 className={cn("font-bold uppercase tracking-widest text-sm mb-2", isUnlocked ? "text-white" : "text-gray-300")}>{node.name}</h4>
                      <p className="text-gray-400 text-xs mb-3 italic">"{node.desc}"</p>
                      {!isUnlocked && (
                        <p className={cn("text-xs font-bold", stellarDust >= node.cost ? "text-yellow-400" : "text-red-500")}>
                          Costo: {node.cost} Polvo Estelar
                        </p>
                      )}
-                     {isUnlocked && <p className="text-xs text-green-400 font-bold">DESBLOQUEADO</p>}
+                     {node.godTheme && <p className="text-[10px] text-gray-500 mt-2 uppercase tracking-widest">Patrón: {node.godTheme}</p>}
+                     {isUnlocked && <p className="text-xs text-green-400 font-bold mt-2">DESBLOQUEADO</p>}
                   </div>
                 </button>
               </div>
